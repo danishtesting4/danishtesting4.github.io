@@ -611,6 +611,38 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
  
+  // Auto-scroll between hero and projects
+  const projectsSection = document.getElementById('projects');
+  let autoScrolling = false;
+  function smoothScrollTo(y) {
+    autoScrolling = true;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+    setTimeout(() => { autoScrolling = false; }, 700);
+  }
+  window.addEventListener('wheel', (e) => {
+    if (autoScrolling || !projectsSection) return;
+    const y = window.scrollY;
+    const projectsTop = projectsSection.offsetTop - 20;
+    if (e.deltaY > 20 && y < projectsTop - 40) {
+      e.preventDefault();
+      smoothScrollTo(projectsTop);
+    } else if (e.deltaY < -20 && y > 40 && y <= projectsTop + 80) {
+      e.preventDefault();
+      smoothScrollTo(0);
+    }
+  }, { passive: false });
+
+  let touchStartY = null;
+  window.addEventListener('touchstart', (e) => { touchStartY = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    if (autoScrolling || !projectsSection || touchStartY == null) return;
+    const dy = touchStartY - e.touches[0].clientY;
+    const y = window.scrollY;
+    const projectsTop = projectsSection.offsetTop - 20;
+    if (dy > 30 && y < projectsTop - 40) { e.preventDefault(); smoothScrollTo(projectsTop); }
+    else if (dy < -30 && y > 40 && y <= projectsTop + 80) { e.preventDefault(); smoothScrollTo(0); }
+  }, { passive: false });
+
   typeWriterStart();
   startTabTitleAnimation();
 });
