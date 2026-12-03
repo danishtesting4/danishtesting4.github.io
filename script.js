@@ -628,7 +628,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { passive: true });
 
   // Smooth transition when navigating to status page
-  document.querySelectorAll('a[href*="status.danish.cc.cd"]').forEach((a) => {
+  document.querySelectorAll('a[href*="status.danish.cc.cd"], a[href="/status/"], a[href*="danish.cc.cd/status"]').forEach((a) => {
     a.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
       e.preventDefault();
