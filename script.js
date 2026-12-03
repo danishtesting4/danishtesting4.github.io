@@ -623,10 +623,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (autoScrolling || !projectsSection) return;
     const y = window.scrollY;
     const projectsTop = projectsSection.offsetTop - 20;
-    if (e.deltaY > 20 && y < projectsTop - 40) {
+    if (e.deltaY > 0 && y < projectsTop - 40) {
       e.preventDefault();
       smoothScrollTo(projectsTop);
-    } else if (e.deltaY < -20 && y > 40 && y <= projectsTop + 80) {
+    } else if (e.deltaY < 0 && y <= projectsTop + 80) {
       e.preventDefault();
       smoothScrollTo(0);
     }
