@@ -1,8 +1,8 @@
 :root {
-  --primary-color: #00CED1; 
-  --secondary-color: #FF6B9E;
-  --background-dark: #0A0A1A;
-  --text-color: #E0E0FF;
+  --primary-color: #ff1f3d; 
+  --secondary-color: #b3001b;
+  --background-dark: #050505;
+  --text-color: #f2f2f2;
 }
 
 * {

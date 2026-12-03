@@ -226,19 +226,20 @@
             top: 50vh;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 820px;
+            width: min(820px, 92vw);
             min-height: 332px;
-            background: rgba(0, 0, 0, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 20px;
-            border-radius: 15px;
+            background: rgba(5, 5, 5, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 28px 24px;
+            border-radius: 24px;
             z-index: 20;
             display: flex;
             flex-direction: column;
             gap: 15px;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(18px) saturate(1.1);
             opacity: 0;
             pointer-events: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.35), inset 0 1px rgba(255,255,255,0.08);
         }
 
         .profile-header {
@@ -263,7 +264,7 @@
             border-radius: 50%;
             background: radial-gradient(
                 circle at 10px 10px,
-                var(--primary-color, #00CED1) 10%,
+                var(--primary-color, #ff1f3d) 10%,
                 transparent 15%
             );
             animation: orbit 3s linear infinite;
@@ -506,7 +507,7 @@
 
         
         #profile-block {
-            border-color: color-mix(in srgb, var(--primary-color, #00CED1) 50%, transparent);
+            border-color: color-mix(in srgb, var(--primary-color, #ff1f3d) 50%, transparent);
         }
 
         
@@ -738,7 +739,7 @@
             margin-bottom: 10px;
             filter: drop-shadow(0 0 8px rgba(255,255,255,0.5));
         }
-        .projects-title span { color: var(--primary-color, #00CED1); }
+        .projects-title span { color: var(--primary-color, #ff1f3d); }
         .projects-sub { color: rgba(255,255,255,0.65); font-size: 14px; margin-bottom: 24px; }
         .project-card {
             background: rgba(0,0,0,0.7);
@@ -754,7 +755,7 @@
         }
         .project-name { font-size: 20px; font-weight: bold; margin-bottom: 6px; }
         .project-name a { color: #fff; text-decoration: none; }
-        .project-name a:hover { color: var(--primary-color, #00CED1); }
+        .project-name a:hover { color: var(--primary-color, #ff1f3d); }
         .project-desc { color: rgba(255,255,255,0.72); font-size: 14px; line-height: 1.5; }
         .project-status {
             display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px;
@@ -762,6 +763,29 @@
             border: 1px solid rgba(255,255,255,0.12); white-space: nowrap; color: #3ddc97;
         }
         .project-status .dot { width: 8px; height: 8px; border-radius: 50%; background: #3ddc97; box-shadow: 0 0 8px #3ddc97; }
+        .scroll-cue {
+            position: absolute;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            color: rgba(255,255,255,0.55);
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: color .2s, opacity .3s;
+        }
+        .scroll-cue:hover { color: rgba(255,255,255,0.9); }
+        .scroll-cue i {
+            width: 7px; height: 7px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor;
+            transform: rotate(45deg); animation: cueBounce 2.2s ease-in-out infinite;
+        }
+        @keyframes cueBounce { 0%,100%{opacity:.6; transform:rotate(45deg) translate(0,0);} 50%{opacity:1; transform:rotate(45deg) translate(3px,3px);} }
         @media (max-width: 640px) { .project-card { flex-direction: column; align-items: flex-start; } }
     </style>
     <link href="https://fonts.googleapis.com/css2?family=Retro+Gaming&display=swap" rel="stylesheet">
@@ -858,6 +882,7 @@
             </div>
         </div>
 
+        <a href="#projects" class="scroll-cue" id="scroll-cue"><span>scroll for more</span><i></i></a>
     </div>
 
     <section id="projects">

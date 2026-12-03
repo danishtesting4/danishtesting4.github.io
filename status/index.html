@@ -7,7 +7,7 @@
   <link rel="icon" href="https://danish.cc.cd/assets/discord.svg" type="image/svg+xml">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', monospace; }
-    :root { --primary-color:#00CED1; --ok:#3ddc97; --warn:#ffcc66; --down:#ff6b6b; --unknown:#8b93a7; }
+    :root { --primary-color:#ff1f3d; --ok:#3ddc97; --warn:#ffcc66; --down:#ff6b6b; --unknown:#8b93a7; }
     body { background:#000; color:#fff; overflow:hidden; }
     .custom-cursor {
       display:none; position:fixed; left:0; top:0; width:32px; height:32px;
@@ -26,8 +26,7 @@
     .glitch-overlay { position:fixed; inset:0; pointer-events:none; z-index:2; opacity:0; transition:opacity .5s; }
     #status-block {
       position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); width:min(760px,92vw);
-      max-height:min(78vh,720px); overflow:auto; background:rgba(0,0,0,.7); border:1px solid rgba(255,255,255,.2);
-      padding:24px; border-radius:15px; z-index:20; backdrop-filter:blur(10px); opacity:0;
+      max-height:min(78vh,720px); overflow:auto; background:rgba(5,5,5,.35); border:1px solid rgba(255,255,255,.08); padding:24px; border-radius:24px; z-index:20; backdrop-filter:blur(18px) saturate(1.1); box-shadow:0 20px 60px rgba(0,0,0,.35), inset 0 1px rgba(255,255,255,.08); opacity:0;
     }
     #status-block::-webkit-scrollbar { width:8px; }
     #status-block::-webkit-scrollbar-thumb { background:rgba(255,255,255,.2); border-radius:8px; }

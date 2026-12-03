@@ -613,12 +613,19 @@ document.addEventListener('DOMContentLoaded', () => {
  
   // Auto-scroll between hero and projects
   const projectsSection = document.getElementById('projects');
+  const scrollCue = document.getElementById('scroll-cue');
   let autoScrolling = false;
   function smoothScrollTo(y) {
     autoScrolling = true;
     window.scrollTo({ top: y, behavior: 'smooth' });
     setTimeout(() => { autoScrolling = false; }, 700);
   }
+  if (scrollCue && projectsSection) {
+    scrollCue.addEventListener('click', (e) => { e.preventDefault(); smoothScrollTo(projectsSection.offsetTop - 20); });
+  }
+  window.addEventListener('scroll', () => {
+    if (scrollCue) scrollCue.style.opacity = window.scrollY > 40 ? '0' : '';
+  }, { passive: true });
   window.addEventListener('wheel', (e) => {
     if (autoScrolling || !projectsSection) return;
     const y = window.scrollY;
