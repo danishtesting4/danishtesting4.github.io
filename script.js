@@ -626,6 +626,16 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', () => {
     if (scrollCue) scrollCue.style.opacity = window.scrollY > 40 ? '0' : '';
   }, { passive: true });
+
+  // Smooth transition when navigating to status page
+  document.querySelectorAll('a[href*="status.danish.cc.cd"]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+      e.preventDefault();
+      document.body.classList.add('page-leaving');
+      setTimeout(() => { window.location.href = a.href; }, 350);
+    });
+  });
   window.addEventListener('wheel', (e) => {
     if (autoScrolling || !projectsSection) return;
     const y = window.scrollY;

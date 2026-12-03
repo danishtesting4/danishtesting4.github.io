@@ -786,6 +786,13 @@
             transform: rotate(45deg); animation: cueBounce 2.2s ease-in-out infinite;
         }
         @keyframes cueBounce { 0%,100%{opacity:.6; transform:rotate(45deg) translate(0,0);} 50%{opacity:1; transform:rotate(45deg) translate(3px,3px);} }
+        body.page-leaving .container, body.page-leaving #projects, body.page-leaving .scroll-cue {
+            opacity: 0;
+            filter: blur(10px);
+            transform: scale(1.01);
+            transition: opacity .35s ease, filter .35s ease, transform .35s ease;
+        }
+        body.page-leaving { background: #000; }
         @media (max-width: 640px) { .project-card { flex-direction: column; align-items: flex-start; } }
     </style>
     <link href="https://fonts.googleapis.com/css2?family=Retro+Gaming&display=swap" rel="stylesheet">
@@ -892,7 +899,7 @@
 
             <div class="project-card">
                 <div>
-                    <div class="project-name"><a href="https://status.danish.cc.cd" target="_blank" rel="noopener noreferrer">Status Page</a></div>
+                    <div class="project-name"><a href="https://status.danish.cc.cd">Status Page</a></div>
                     <div class="project-desc">simple status page for my services</div>
                 </div>
                 <div class="project-status"><span class="dot"></span>operational</div>
@@ -909,7 +916,7 @@
 
 
     <script src="config.js?v=6"></script>
-    <script src="script.js?v=17"></script>
+    <script src="script.js?v=18"></script>
     <script src="discord-status.js?v=2"></script>
 </body>
 </html>
