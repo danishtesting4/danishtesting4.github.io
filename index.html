@@ -722,6 +722,62 @@
                 display: none !important;
             }
         }
+
+        /* pill nav */
+        .pill-nav {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px;
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            backdrop-filter: blur(14px) saturate(1.1);
+            -webkit-backdrop-filter: blur(14px) saturate(1.1);
+            z-index: 25;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+        }
+        .pill-indicator {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            height: calc(100% - 10px);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid color-mix(in srgb, var(--primary-color, #ff1f3d) 55%, rgba(255,255,255,0.25));
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 8px 18px rgba(0,0,0,0.25);
+            transition: left .28s cubic-bezier(.22,1,.36,1), width .28s cubic-bezier(.22,1,.36,1);
+            pointer-events: none;
+        }
+        .pill-tab {
+            position: relative;
+            z-index: 1;
+            appearance: none;
+            border: 0;
+            background: transparent;
+            color: rgba(255,255,255,0.68);
+            font: inherit;
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            padding: 10px 18px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: color .2s ease;
+            white-space: nowrap;
+        }
+        .pill-tab:hover { color: #fff; }
+        .pill-tab.active { color: #fff; }
+        body[data-page="home"] #projects { display: none !important; }
+        body[data-page="projects"] .container { display: none !important; }
+        body[data-page="projects"] #projects { display: flex; min-height: 100vh; padding-top: 110px; }
+        @media (max-width: 430px) {
+            .pill-nav { top: 14px; padding: 4px; }
+            .pill-tab { padding: 9px 14px; font-size: 12px; }
+        }
         /* projects section */
         #projects {
             position: relative;
@@ -763,23 +819,7 @@
             border: 1px solid rgba(255,255,255,0.12); white-space: nowrap; color: #3ddc97;
         }
         .project-status .dot { width: 8px; height: 8px; border-radius: 50%; background: #3ddc97; box-shadow: 0 0 8px #3ddc97; }
-        .scroll-cue {
-            position: absolute;
-            bottom: 28px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 25;
-            color: rgba(255,255,255,0.55);
-            font-size: 11px;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            text-decoration: none;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            transition: color .2s, opacity .3s;
-        }
+        .scroll-cue { display: none !important; }
         .scroll-cue:hover { color: rgba(255,255,255,0.9); }
         .scroll-cue i {
             width: 7px; height: 7px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor;
@@ -797,7 +837,7 @@
     </style>
     <link href="https://fonts.googleapis.com/css2?family=Retro+Gaming&display=swap" rel="stylesheet">
 </head>
-<body onload="initMedia()">
+<body onload="initMedia()" data-page="home">
     
     <div class="custom-cursor"></div>
 
@@ -806,17 +846,23 @@
         <div id="start-text"></div>
     </div>
 
+    <nav class="pill-nav" id="pillNav" aria-label="Sections">
+        <span class="pill-indicator" id="pillIndicator"></span>
+        <button class="pill-tab active" data-target="home" type="button">Home</button>
+        <button class="pill-tab" data-target="projects" type="button">Projects</button>
+    </nav>
+
+
+    <video id="background" autoplay loop muted playsinline webkit-playsinline>
+        <source src="assets/background.mp4" type="video/mp4">
+    </video>
+
+    <div class="glitch-overlay"></div>
+
     <div class="container">
-        
-        <video id="background" autoplay loop muted playsinline webkit-playsinline>
-            <source src="assets/background.mp4" type="video/mp4">
-        </video>
-
-        
-        <div class="glitch-overlay"></div>
 
 
-        <div id="profile-block">
+        <div id="profile-block" class="home-only">
             <div class="profile-header">
                 <div class="profile-container">
                     <img src="assets/discord.svg" alt="Profile" class="profile-picture">
@@ -858,7 +904,7 @@
         </div>
 
 
-        <div class="top-controls">
+        <div class="top-controls home-only">
             <div id="music-player" class="music-player hidden">
                 <div class="music-row">
                     <img id="music-cover" class="music-cover hidden" alt="Cover art">
@@ -889,7 +935,7 @@
             </div>
         </div>
 
-        <a href="#projects" class="scroll-cue" id="scroll-cue"><span>scroll for more</span><i></i></a>
+        <a href="#projects" class="scroll-cue home-only" id="scroll-cue"><span>scroll for more</span><i></i></a>
     </div>
 
     <section id="projects">
@@ -912,5 +958,63 @@
     <script src="config.js?v=6"></script>
     <script src="script.js?v=21"></script>
     <script src="discord-status.js?v=2"></script>
+    <script>
+
+
+// Pill nav / section switching
+(function initPillNav() {
+  const nav = document.getElementById('pillNav');
+  const indicator = document.getElementById('pillIndicator');
+  if (!nav || !indicator) return;
+  const tabs = Array.from(nav.querySelectorAll('.pill-tab[data-target]'));
+
+  function moveIndicator(tab, animate) {
+    if (!tab) return;
+    const navRect = nav.getBoundingClientRect();
+    const tabRect = tab.getBoundingClientRect();
+    if (!animate) indicator.style.transition = 'none';
+    indicator.style.left = (tabRect.left - navRect.left) + 'px';
+    indicator.style.width = tabRect.width + 'px';
+    if (!animate) {
+      indicator.offsetWidth;
+      indicator.style.transition = '';
+    }
+  }
+
+  function showPage(page, options) {
+    const opts = options || {};
+    const target = page === 'projects' ? 'projects' : 'home';
+    document.body.dataset.page = target;
+    tabs.forEach(tab => {
+      const active = tab.dataset.target === target;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    moveIndicator(tabs.find(tab => tab.dataset.target === target) || tabs[0], !!opts.animate);
+    if (opts.updateHash) {
+      const hash = target === 'projects' ? '#projects' : '#home';
+      if (location.hash !== hash) history.replaceState(null, '', hash);
+    }
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => showPage(tab.dataset.target, { animate: true, updateHash: true }));
+  });
+
+  window.addEventListener('resize', () => {
+    const active = tabs.find(tab => tab.classList.contains('active')) || tabs[0];
+    moveIndicator(active, false);
+  });
+
+  window.addEventListener('hashchange', () => {
+    const page = location.hash === '#projects' ? 'projects' : 'home';
+    showPage(page, { animate: true, updateHash: false });
+  });
+
+  const initial = location.hash === '#projects' ? 'projects' : 'home';
+  requestAnimationFrame(() => showPage(initial, { animate: false, updateHash: false }));
+})();
+
+    </script>
 </body>
 </html>
