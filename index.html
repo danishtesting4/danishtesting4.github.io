@@ -815,7 +815,31 @@
         .file-name:hover { color: var(--primary-color, #ff1f3d); }
         .file-meta { font-size: 12px; color: rgba(255,255,255,0.55); white-space: nowrap; }
         .private-empty { color: rgba(255,255,255,0.6); font-size: 14px; padding: 8px 0; }
-        @media (max-width: 640px) { .file-item { flex-direction: column; align-items: flex-start; } .file-meta { white-space: normal; } }
+        .file-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+        .file-btn {
+            padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(255,255,255,0.06); color: #fff; font: inherit; font-size: 12px; cursor: pointer;
+            text-decoration: none;
+        }
+        .file-btn:hover { background: rgba(255,255,255,0.14); }
+        .viewer {
+            margin-top: 16px; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px;
+            background: rgba(0,0,0,0.35); overflow: hidden;
+        }
+        .viewer.hidden { display: none !important; }
+        .viewer-bar {
+            display: flex; justify-content: space-between; gap: 10px; align-items: center;
+            padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04);
+        }
+        .viewer-name { font-size: 13px; color: #fff; word-break: break-word; min-width: 0; }
+        .viewer-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+        .viewer-body {
+            margin: 0; padding: 14px; max-height: 60vh; overflow: auto;
+            font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.55;
+            color: rgba(255,255,255,0.9); white-space: pre-wrap; word-break: break-word;
+        }
+        .viewer-body.loading { color: rgba(255,255,255,0.6); }
+        @media (max-width: 640px) { .file-item { flex-direction: column; align-items: flex-start; } .file-meta { white-space: normal; } .viewer-bar { flex-direction: column; align-items: flex-start; } }
         @media (max-width: 430px) {
             .pill-nav { top: 14px; padding: 4px; }
             .pill-tab { padding: 9px 14px; font-size: 12px; }
@@ -1010,6 +1034,16 @@
                     </div>
                     <div id="private-files-status" class="private-status"></div>
                     <ul id="private-file-list" class="file-list"></ul>
+                    <div id="private-viewer" class="viewer hidden">
+                        <div class="viewer-bar">
+                            <div id="viewer-name" class="viewer-name"></div>
+                            <div class="viewer-actions">
+                                <a id="viewer-download" class="file-btn" href="#" target="_blank" rel="noopener">Download</a>
+                                <button id="viewer-close" class="file-btn" type="button">Close</button>
+                            </div>
+                        </div>
+                        <pre id="viewer-body" class="viewer-body"></pre>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1116,6 +1150,11 @@
     try { return new Date(iso).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }); }
     catch { return ''; }
   }
+  const TEXT_EXTS = new Set(['txt','md','markdown','json','js','ts','tsx','jsx','css','html','htm','xml','csv','log','yml','yaml','toml','ini','cfg','conf','env','sh','bat','ps1','py','java','c','cpp','h','rs','go','lua','sql']);
+  function isTextFile(name) {
+    const ext = String(name || '').split('.').pop().toLowerCase();
+    return TEXT_EXTS.has(ext);
+  }
 
   async function api(path, opts) {
     const res = await fetch(API + path, Object.assign({ credentials: 'include' }, opts || {}));
@@ -1148,21 +1187,51 @@
       files.forEach(file => {
         const li = document.createElement('li');
         li.className = 'file-item';
-        const a = document.createElement('a');
-        a.className = 'file-name';
-        a.href = API + '/api/file/' + encodeURIComponent(file.name);
-        a.textContent = file.name;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        const meta = document.createElement('span');
+
+        const left = document.createElement('div');
+        const name = document.createElement('a');
+        name.className = 'file-name';
+        name.href = API + '/api/file/' + encodeURIComponent(file.name);
+        name.textContent = file.name;
+        name.target = '_blank';
+        name.rel = 'noopener';
+        name.addEventListener('click', (e) => {
+          if (isTextFile(file.name)) {
+            e.preventDefault();
+            openViewer(file.name);
+          }
+        });
+        const meta = document.createElement('div');
         meta.className = 'file-meta';
         meta.textContent = [fmtBytes(file.size), fmtDate(file.mtime)].filter(Boolean).join(' ? ');
-        li.appendChild(a);
-        li.appendChild(meta);
+        left.appendChild(name);
+        left.appendChild(meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'file-actions';
+        if (isTextFile(file.name)) {
+          const viewBtn = document.createElement('button');
+          viewBtn.type = 'button';
+          viewBtn.className = 'file-btn';
+          viewBtn.textContent = 'View';
+          viewBtn.addEventListener('click', () => openViewer(file.name));
+          actions.appendChild(viewBtn);
+        }
+        const dl = document.createElement('a');
+        dl.className = 'file-btn';
+        dl.href = API + '/api/file/' + encodeURIComponent(file.name);
+        dl.target = '_blank';
+        dl.rel = 'noopener';
+        dl.textContent = 'Download';
+        actions.appendChild(dl);
+
+        li.appendChild(left);
+        li.appendChild(actions);
         list.appendChild(li);
       });
     } catch (err) {
       if (err.status === 401) {
+        closeViewer();
         showUnlocked(false);
         setStatus(loginStatus, '');
       } else {
@@ -1171,6 +1240,44 @@
       }
     }
   }
+
+  const viewer = document.getElementById('private-viewer');
+  const viewerName = document.getElementById('viewer-name');
+  const viewerBody = document.getElementById('viewer-body');
+  const viewerDownload = document.getElementById('viewer-download');
+  const viewerClose = document.getElementById('viewer-close');
+
+  function closeViewer() {
+    viewer.classList.add('hidden');
+    viewerBody.textContent = '';
+    viewerBody.classList.remove('loading');
+    viewerName.textContent = '';
+    viewerDownload.href = '#';
+  }
+
+  async function openViewer(name) {
+    viewer.classList.remove('hidden');
+    viewerName.textContent = name;
+    viewerBody.textContent = 'Loading...';
+    viewerBody.classList.add('loading');
+    viewerDownload.href = API + '/api/file/' + encodeURIComponent(name);
+    try {
+      const res = await fetch(API + '/api/file/' + encodeURIComponent(name), { credentials: 'include' });
+      if (!res.ok) {
+        let msg = 'Could not load file (' + res.status + ')';
+        try { const d = await res.json(); if (d && d.error) msg = d.error; } catch {}
+        throw new Error(msg);
+      }
+      const text = await res.text();
+      viewerBody.textContent = text;
+      viewerBody.classList.remove('loading');
+    } catch (err) {
+      viewerBody.textContent = err.message || 'Could not load file.';
+      viewerBody.classList.remove('loading');
+    }
+  }
+
+  viewerClose.addEventListener('click', closeViewer);
 
   window.loadPrivateFiles = async function() {
     try {
@@ -1206,6 +1313,7 @@
 
   logoutBtn.addEventListener('click', async () => {
     try { await api('/api/logout', { method: 'POST' }); } catch {}
+    closeViewer();
     showUnlocked(false);
     list.innerHTML = '';
     setStatus(filesStatus, '');
