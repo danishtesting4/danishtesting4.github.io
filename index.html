@@ -771,9 +771,51 @@
         }
         .pill-tab:hover { color: #fff; }
         .pill-tab.active { color: #fff; }
-        body[data-page="home"] #projects { display: none !important; }
-        body[data-page="projects"] .container { display: none !important; }
+        body[data-page="home"] #projects, body[data-page="home"] #private-files { display: none !important; }
+        body[data-page="projects"] .container, body[data-page="projects"] #private-files { display: none !important; }
         body[data-page="projects"] #projects { display: flex; min-height: 100vh; padding-top: 110px; }
+        body[data-page="private"] .container, body[data-page="private"] #projects { display: none !important; }
+        body[data-page="private"] #private-files { display: flex; min-height: 100vh; padding-top: 110px; }
+
+        /* private files */
+        #private-files {
+            position: relative; z-index: 20; min-height: 100vh; padding: 110px 20px 100px;
+            display: flex; justify-content: center;
+        }
+        .private-inner { width: min(820px, 92vw); }
+        .private-card {
+            background: rgba(0,0,0,0.7); border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px; padding: 20px; backdrop-filter: blur(10px);
+        }
+        .private-desc { color: rgba(255,255,255,0.72); font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
+        .private-login { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .private-input {
+            flex: 1 1 220px; min-width: 0; padding: 10px 12px; border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06);
+            color: #fff; font: inherit; outline: none;
+        }
+        .private-input:focus { border-color: color-mix(in srgb, var(--primary-color, #ff1f3d) 70%, white); }
+        .private-btn {
+            padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1); color: #fff; font: inherit; cursor: pointer;
+        }
+        .private-btn:hover { background: rgba(255,255,255,0.18); }
+        .private-btn.primary { background: color-mix(in srgb, var(--primary-color, #ff1f3d) 35%, rgba(255,255,255,0.08)); border-color: color-mix(in srgb, var(--primary-color, #ff1f3d) 60%, rgba(255,255,255,0.2)); }
+        .private-status { margin-top: 12px; font-size: 13px; color: rgba(255,255,255,0.72); min-height: 1.2em; }
+        .private-status.error { color: #ff8a8a; }
+        .private-topbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+        .private-topbar h3 { font-size: 16px; margin: 0; }
+        .file-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; }
+        .file-item {
+            display: flex; justify-content: space-between; gap: 12px; align-items: center;
+            padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .file-name { color: #fff; text-decoration: none; word-break: break-word; }
+        .file-name:hover { color: var(--primary-color, #ff1f3d); }
+        .file-meta { font-size: 12px; color: rgba(255,255,255,0.55); white-space: nowrap; }
+        .private-empty { color: rgba(255,255,255,0.6); font-size: 14px; padding: 8px 0; }
+        @media (max-width: 640px) { .file-item { flex-direction: column; align-items: flex-start; } .file-meta { white-space: normal; } }
         @media (max-width: 430px) {
             .pill-nav { top: 14px; padding: 4px; }
             .pill-tab { padding: 9px 14px; font-size: 12px; }
@@ -850,6 +892,7 @@
         <span class="pill-indicator" id="pillIndicator"></span>
         <button class="pill-tab active" data-target="home" type="button">Home</button>
         <button class="pill-tab" data-target="projects" type="button">Projects</button>
+        <button class="pill-tab" data-target="private" type="button">Private</button>
     </nav>
 
 
@@ -947,6 +990,31 @@
         </div>
     </section>
 
+    <section id="private-files">
+        <div class="private-inner">
+            <div class="projects-title">private <span>files</span></div>
+            <div class="projects-sub">password required</div>
+            <div class="private-card">
+                <div id="private-locked">
+                    <p class="private-desc">This area is protected. Enter the password to view files.</p>
+                    <form id="private-login-form" class="private-login">
+                        <input id="private-password" class="private-input" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
+                        <button class="private-btn primary" type="submit">Unlock</button>
+                    </form>
+                    <div id="private-login-status" class="private-status"></div>
+                </div>
+                <div id="private-unlocked" class="hidden">
+                    <div class="private-topbar">
+                        <h3>Files</h3>
+                        <button id="private-logout" class="private-btn" type="button">Lock</button>
+                    </div>
+                    <div id="private-files-status" class="private-status"></div>
+                    <ul id="private-file-list" class="file-list"></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <audio id="background-music">
         <source type="audio/mp3">
     </audio>
@@ -983,7 +1051,7 @@
 
   function showPage(page, options) {
     const opts = options || {};
-    const target = page === 'projects' ? 'projects' : 'home';
+    const target = (page === 'projects' || page === 'private') ? page : 'home';
     document.body.dataset.page = target;
     tabs.forEach(tab => {
       const active = tab.dataset.target === target;
@@ -992,9 +1060,10 @@
     });
     moveIndicator(tabs.find(tab => tab.dataset.target === target) || tabs[0], !!opts.animate);
     if (opts.updateHash) {
-      const hash = target === 'projects' ? '#projects' : '#home';
+      const hash = target === 'projects' ? '#projects' : (target === 'private' ? '#private' : '#home');
       if (location.hash !== hash) history.replaceState(null, '', hash);
     }
+    if (target === 'private' && typeof window.loadPrivateFiles === 'function') window.loadPrivateFiles();
   }
 
   tabs.forEach(tab => {
@@ -1007,12 +1076,141 @@
   });
 
   window.addEventListener('hashchange', () => {
-    const page = location.hash === '#projects' ? 'projects' : 'home';
+    const page = location.hash === '#projects' ? 'projects' : (location.hash === '#private' ? 'private' : 'home');
     showPage(page, { animate: true, updateHash: false });
   });
 
-  const initial = location.hash === '#projects' ? 'projects' : 'home';
+  const initial = location.hash === '#projects' ? 'projects' : (location.hash === '#private' ? 'private' : 'home');
   requestAnimationFrame(() => showPage(initial, { animate: false, updateHash: false }));
+})();
+
+
+(function initPrivateFiles() {
+  const API = 'https://private.danish.cc.cd';
+  const form = document.getElementById('private-login-form');
+  const passwordInput = document.getElementById('private-password');
+  const loginStatus = document.getElementById('private-login-status');
+  const filesStatus = document.getElementById('private-files-status');
+  const list = document.getElementById('private-file-list');
+  const locked = document.getElementById('private-locked');
+  const unlocked = document.getElementById('private-unlocked');
+  const logoutBtn = document.getElementById('private-logout');
+  if (!form || !list) return;
+
+  function setStatus(el, msg, err) {
+    if (!el) return;
+    el.textContent = msg || '';
+    el.classList.toggle('error', !!err);
+  }
+  function showUnlocked(on) {
+    locked.classList.toggle('hidden', !!on);
+    unlocked.classList.toggle('hidden', !on);
+  }
+  function fmtBytes(n) {
+    if (!Number.isFinite(n) || n < 0) return '';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+  function fmtDate(iso) {
+    try { return new Date(iso).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }); }
+    catch { return ''; }
+  }
+
+  async function api(path, opts) {
+    const res = await fetch(API + path, Object.assign({ credentials: 'include' }, opts || {}));
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch {}
+    if (!res.ok) {
+      const err = new Error((data && data.error) || ('Request failed (' + res.status + ')'));
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  async function loadFiles() {
+    setStatus(filesStatus, 'Loading...');
+    list.innerHTML = '';
+    try {
+      const data = await api('/api/files');
+      showUnlocked(true);
+      setStatus(filesStatus, '');
+      const files = (data && data.files) || [];
+      if (!files.length) {
+        const li = document.createElement('li');
+        li.className = 'private-empty';
+        li.textContent = 'No files yet.';
+        list.appendChild(li);
+        return;
+      }
+      files.forEach(file => {
+        const li = document.createElement('li');
+        li.className = 'file-item';
+        const a = document.createElement('a');
+        a.className = 'file-name';
+        a.href = API + '/api/file/' + encodeURIComponent(file.name);
+        a.textContent = file.name;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        const meta = document.createElement('span');
+        meta.className = 'file-meta';
+        meta.textContent = [fmtBytes(file.size), fmtDate(file.mtime)].filter(Boolean).join(' ? ');
+        li.appendChild(a);
+        li.appendChild(meta);
+        list.appendChild(li);
+      });
+    } catch (err) {
+      if (err.status === 401) {
+        showUnlocked(false);
+        setStatus(loginStatus, '');
+      } else {
+        showUnlocked(true);
+        setStatus(filesStatus, err.message || 'Could not load files.', true);
+      }
+    }
+  }
+
+  window.loadPrivateFiles = async function() {
+    try {
+      const me = await api('/api/me');
+      if (me && me.authed) {
+        showUnlocked(true);
+        await loadFiles();
+      } else {
+        showUnlocked(false);
+      }
+    } catch {
+      showUnlocked(false);
+    }
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    setStatus(loginStatus, 'Checking...');
+    try {
+      await api('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: passwordInput.value })
+      });
+      passwordInput.value = '';
+      setStatus(loginStatus, '');
+      showUnlocked(true);
+      await loadFiles();
+    } catch (err) {
+      setStatus(loginStatus, err.message || 'Login failed.', true);
+    }
+  });
+
+  logoutBtn.addEventListener('click', async () => {
+    try { await api('/api/logout', { method: 'POST' }); } catch {}
+    showUnlocked(false);
+    list.innerHTML = '';
+    setStatus(filesStatus, '');
+    setStatus(loginStatus, 'Locked.');
+  });
 })();
 
     </script>
